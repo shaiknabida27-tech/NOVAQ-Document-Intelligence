@@ -1,0 +1,2 @@
+NOVAQ reads PDF, TXT, PNG, JPG and JPEG files placed in this folder.
+Delete this instruction file and add your own documents before building the vector store.

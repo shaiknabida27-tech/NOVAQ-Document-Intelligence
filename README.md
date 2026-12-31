@@ -1,36 +1,76 @@
-# NOVAQ — Document Intelligence
+# NOVAQ – Document Intelligence
 
-An AI-powered, local-first Retrieval-Augmented Generation (RAG) document assistant built with Streamlit, FAISS, Sentence Transformers, BM25, cross-encoder reranking, Tesseract OCR, and Ollama.
+### Your Private AI Workspace for Documents
 
-NOVAQ allows users to upload documents, extract text from scanned files, ask questions, generate summaries, and view source information through an interactive interface.
+NOVAQ is a local-first AI-powered document intelligence system built using Retrieval-Augmented Generation (RAG). It allows users to upload documents, extract information, ask questions, and generate summaries using a locally running Large Language Model (LLM).
+
+The system combines semantic search, keyword-based retrieval, Reciprocal Rank Fusion (RRF), and CrossEncoder reranking to retrieve relevant information and generate context-grounded answers.
+
+---
+
+## Project Overview
+
+NOVAQ is designed to make interacting with documents easier through AI-powered information retrieval and natural language question answering.
+
+Instead of manually searching through lengthy documents, users can ask questions in natural language and receive answers based on the available document content.
+
+The application uses local AI components to process documents and generate responses.
 
 ## Key Features
 
-- **Document Processing:** Supports PDF, TXT, and image documents.
-- **OCR:** Extracts text from scanned PDFs and images using Tesseract.
-- **Semantic Search:** Uses Sentence Transformers and FAISS for vector-based retrieval.
-- **Hybrid Retrieval:** Combines semantic search and BM25 lexical search.
-- **Reranking:** Uses a cross-encoder to improve retrieval relevance.
-- **AI Answer Generation:** Uses the local Ollama LLM.
-- **Document Summarization:** Generates document summaries.
-- **Source Information:** Displays retrieved document sources.
-- **Evaluation:** Provides response-quality and hallucination evaluation.
-- **Camera Capture:** Supports capturing document pages through the application.
+- **Document Upload:** Upload documents for AI-powered processing.
+- **OCR Support:** Extract text from scanned documents and images using Tesseract OCR.
+- **Document Question Answering:** Ask questions and receive answers based on uploaded documents.
+- **Document Summarization:** Generate summaries and important points from documents.
+- **Hybrid Retrieval:** Combines semantic search and BM25 keyword search.
+- **Reciprocal Rank Fusion:** Combines retrieval results to improve candidate ranking.
+- **CrossEncoder Reranking:** Reranks retrieved document chunks based on relevance.
+- **Source References:** Displays relevant document sources and retrieval information.
+- **Answer Evaluation:** Evaluates generated responses against retrieved context.
+- **Local LLM Integration:** Uses Ollama to run the language model locally.
+- **Interactive Interface:** Built using Streamlit.
 
-## Technology Stack
+---
 
-| Component | Technology |
+## Technologies Used
+
+| Technology | Purpose |
 |---|---|
-| Frontend | Streamlit |
-| Programming Language | Python |
-| Embeddings | Sentence Transformers |
-| Vector Database | FAISS |
-| Keyword Search | BM25 |
-| Reranking | Cross-Encoder |
-| LLM | Ollama – Llama 3.2:3B |
-| OCR | Tesseract |
-| PDF Processing | PyPDF, pdf2image |
-| Image Processing | OpenCV, Pillow |
+| Python | Core programming language |
+| Streamlit | Interactive web application |
+| FAISS | Vector similarity search |
+| Sentence Transformers | Text embeddings |
+| BM25 | Keyword-based information retrieval |
+| CrossEncoder | Document reranking |
+| Ollama | Local LLM execution |
+| Llama 3.2 3B | Language model |
+| Tesseract OCR | Text extraction from scanned documents |
+| OpenCV | Image preprocessing |
+| PyPDF | PDF text extraction |
+| NumPy | Numerical operations |
+
+---
+
+## Project Architecture
+
+NOVAQ follows a Retrieval-Augmented Generation architecture.
+
+### RAG Workflow
+
+1. **Document Upload:** Users provide documents to the application.
+2. **Text Extraction:** Text is extracted from supported document formats.
+3. **OCR Processing:** Scanned documents and images are processed using OCR when required.
+4. **Text Chunking:** Extracted text is divided into smaller chunks.
+5. **Embedding Generation:** Sentence Transformers converts text chunks into numerical vector representations.
+6. **Vector Storage:** FAISS stores embeddings for similarity search.
+7. **Semantic Retrieval:** Retrieves document chunks based on vector similarity.
+8. **Keyword Retrieval:** BM25 identifies relevant chunks using keyword matching.
+9. **Rank Fusion:** Reciprocal Rank Fusion combines the retrieval results.
+10. **Reranking:** CrossEncoder reranks candidate chunks based on relevance.
+11. **Answer Generation:** Ollama generates answers using retrieved document context.
+12. **Evaluation:** The evaluator checks the generated response against the retrieved context.
+
+---
 
 ## Project Structure
 
@@ -42,8 +82,8 @@ NOVAQ-Document-Intelligence/
 ├── project_diagnostics.py
 ├── requirements.txt
 ├── README.md
+├── PROJECT_STRUCTURE.md
 ├── START_NOVAQ.bat
-├── .gitignore
 │
 ├── documents/
 │   └── PUT_YOUR_DOCUMENTS_HERE.txt
@@ -60,72 +100,122 @@ NOVAQ-Document-Intelligence/
     └── vector_store.py
 ```
 
-## Requirements
+---
 
-- Windows 10/11.
-- Python 3.10 or 3.11 recommended.
-- Ollama installed.
-- Tesseract OCR installed.
-- Poppler installed for scanned PDF rendering.
-- Internet connection for initial model downloads.
+## File Descriptions
+
+### Root Directory
+
+| File | Description |
+|---|---|
+| `app.py` | Main Streamlit application that manages the user interface and application workflow. |
+| `build_vector_store.py` | Processes documents and builds the FAISS vector database. |
+| `project_diagnostics.py` | Checks dependencies, external tools, Ollama availability, and vector-store consistency. |
+| `requirements.txt` | Lists the Python dependencies required to run the application. |
+| `README.md` | Main project documentation and setup guide. |
+| `PROJECT_STRUCTURE.md` | Explains the project architecture, folders, and file responsibilities. |
+| `START_NOVAQ.bat` | Windows batch script for launching the application. |
+
+### Source Code – `src/`
+
+| File | Description |
+|---|---|
+| `document_loader.py` | Loads documents and extracts their text content. |
+| `embedder.py` | Generates vector embeddings using Sentence Transformers. |
+| `evaluator.py` | Evaluates AI-generated answers against retrieved document context. |
+| `generator.py` | Generates answers and summaries using the local Ollama model. |
+| `ocr_reader.py` | Extracts text from scanned documents and images using OCR. |
+| `retriever.py` | Performs hybrid retrieval using semantic search, BM25, rank fusion, and reranking. |
+| `text_splitter.py` | Splits extracted document text into smaller chunks. |
+| `vector_store.py` | Manages FAISS vector storage and similarity search. |
+| `__init__.py` | Initializes the `src` directory as a Python package. |
+
+### Documents Directory
+
+The `documents/` directory contains the source documents used by NOVAQ.
+
+Add your documents to this directory before building the vector store.
+
+**Important:** Do not upload private or confidential documents to a public GitHub repository.
+
+### Generated Files
+
+| File | Description |
+|---|---|
+| `faiss.index` | Stores vector embeddings for similarity search. |
+| `chunks.json` | Stores processed document chunks and associated metadata. |
+
+These files are generated during vector-store creation and are excluded from Git tracking when configured in `.gitignore`.
+
+---
 
 ## Installation and Setup
 
-### 1. Clone the repository
+### 1. Prerequisites
+
+Install the following:
+
+- Python 3.11 recommended.
+- Git.
+- Ollama.
+- Tesseract OCR.
+- Poppler for PDF-to-image processing.
+
+Python 3.12 may also work, depending on package compatibility.
+
+### 2. Clone the Repository
 
 ```powershell
 git clone https://github.com/shaiknabida27-tech/NOVAQ-Document-Intelligence.git
+```
+
+Navigate into the project directory:
+
+```powershell
 cd NOVAQ-Document-Intelligence
 ```
 
-### 2. Create a virtual environment
+### 3. Create a Virtual Environment
 
 ```powershell
 py -3.11 -m venv .venv
 ```
 
-### 3. Activate the virtual environment
+Activate the environment:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-If PowerShell blocks activation, run:
+### 4. Install Dependencies
 
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-```
-
-Then activate the environment again.
-
-### 4. Install dependencies
+Upgrade pip:
 
 ```powershell
 python -m pip install --upgrade pip
+```
+
+Install the required libraries:
+
+```powershell
 python -m pip install -r requirements.txt
 ```
 
-### 5. Install and configure Ollama
+### 5. Set Up Ollama
 
-Install Ollama and download the required model:
+Install Ollama and download the required language model:
 
 ```powershell
 ollama pull llama3.2:3b
 ```
 
-Verify the installed model:
+Ensure Ollama is running before starting the application.
 
-```powershell
-ollama list
-```
+### 6. Configure OCR Tools
 
-Keep the Ollama service running while using NOVAQ.
+If Tesseract and Poppler are not available through the system PATH, configure their locations.
 
-### 6. Configure OCR tools
-
-Install Tesseract OCR and Poppler.
-
-If they are not available through PATH, configure their locations in PowerShell:
+Example PowerShell configuration:
 
 ```powershell
 $env:TESSERACT_CMD = 'C:\Program Files\Tesseract-OCR\tesseract.exe'
@@ -134,127 +224,97 @@ $env:POPPLER_PATH = 'C:\path\to\poppler\Library\bin'
 
 Replace the Poppler example path with your actual installation directory.
 
-### 7. Add documents
+### 7. Add Documents
 
-Place your PDF, TXT, PNG, JPG, or JPEG files inside:
+Place your source documents inside the `documents/` directory.
 
-```text
-documents/
-```
+### 8. Build the Vector Store
 
-### 8. Build the vector store
+Run:
 
 ```powershell
 python build_vector_store.py
 ```
 
-This processes the available documents and generates:
+This processes the available documents and creates the vector database.
 
-- `faiss.index`
-- `chunks.json`
+### 9. Start NOVAQ
 
-### 9. Launch NOVAQ
+Run:
 
 ```powershell
 python -m streamlit run app.py
 ```
 
-Open the local address displayed in the terminal, normally:
+The application will open in your web browser.
 
-```text
-http://localhost:8501
-```
+---
 
-## How NOVAQ Works
+## Running Project Diagnostics
 
-1. **Document Loading:** Reads PDF, TXT, and image files.
-2. **Text Extraction:** Extracts document text and uses OCR when required.
-3. **Chunking:** Splits extracted text into manageable sections.
-4. **Embedding Generation:** Converts text chunks into numerical vectors.
-5. **Hybrid Retrieval:** Combines FAISS semantic search and BM25 keyword search.
-6. **Reranking:** Uses a cross-encoder to improve the ranking of retrieved passages.
-7. **Answer Generation:** Sends relevant context to the local Ollama model.
-8. **Evaluation:** Evaluates generated responses for quality and relevance.
+NOVAQ includes a diagnostic script to check the project environment.
 
-## Daily Usage
-
-- Add or remove documents in the `documents/` folder.
-- Rebuild the vector store when the document collection changes.
-- Ask questions about your uploaded documents.
-- Generate individual document summaries.
-- Review retrieved sources and evaluation information.
-
-## Important Data and Safety Notes
-
-- `documents/`, `faiss.index`, and `chunks.json` contain user data or generated data.
-- Back up important documents before rebuilding or deleting the vector store.
-- Do not upload confidential documents to a public repository.
-- The LLM and retrieval pipeline run locally, but initial model downloads require internet access.
-- OCR accuracy depends on image quality, lighting, page orientation, and installed language packs.
-- Verify important answers against the original documents.
-
-## Troubleshooting
-
-**Ollama is not recognized**
-
-Install Ollama, reopen PowerShell, and run:
-
-```powershell
-ollama list
-```
-
-**Model not found**
-
-```powershell
-ollama pull llama3.2:3b
-```
-
-**Tesseract not found**
-
-Configure the `TESSERACT_CMD` environment variable with the full path to `tesseract.exe`.
-
-**Scanned PDF OCR fails**
-
-Check the Poppler installation and configure `POPPLER_PATH`.
-
-**Camera unavailable**
-
-Allow camera access for localhost in your browser and Windows privacy settings. Use the file uploader if camera access is unavailable.
-
-**FAISS and chunks mismatch**
-
-Stop the application and rebuild the vector store:
-
-```powershell
-python build_vector_store.py
-```
-
-## Verification
-
-Check Python syntax:
-
-```powershell
-python -m compileall -q app.py build_vector_store.py project_diagnostics.py src
-```
-
-Run project diagnostics:
+Execute:
 
 ```powershell
 python project_diagnostics.py
 ```
 
-Perform an end-to-end test:
+The diagnostic script checks:
 
-1. Upload a small TXT file containing a known fact.
-2. Process the document.
-3. Ask a question whose answer is present in the document.
-4. Ask an unrelated question to test whether the system avoids unsupported answers.
-5. Test scanned PDF OCR and camera capture separately.
+- Required Python dependencies.
+- Ollama installation and available models.
+- FAISS vector index availability.
+- Document chunk records.
+- Vector dimensions.
+- Index and metadata consistency.
 
-## Release Status
+---
 
-NOVAQ includes the application source code, retrieval pipeline, document-processing modules, and setup instructions.
+## Privacy and Data Handling
 
-Successful end-to-end operation depends on the local Windows environment, installed OCR tools, Ollama service and model, model downloads, browser permissions, and document testing.
+NOVAQ is designed as a local-first document intelligence application.
 
-The project should not be considered production-verified until these checks have been completed on the target environment.
+- Document processing is performed locally.
+- The language model runs through Ollama.
+- Uploaded documents are used as the source of information for retrieval.
+- Users should manage their own document storage and avoid sharing confidential files publicly.
+
+Some initial model and package downloads require an internet connection.
+
+---
+
+## Project Objective
+
+The main objective of NOVAQ is to simplify document understanding through AI-powered retrieval and generation.
+
+By integrating OCR, semantic search, keyword retrieval, reranking, vector databases, and local language models, NOVAQ provides an interactive way to explore and understand document content.
+
+---
+
+## Future Improvements
+
+Potential future enhancements include:
+
+- Support for additional document formats.
+- Improved retrieval evaluation.
+- More advanced document comparison.
+- Enhanced OCR preprocessing.
+- Better document management.
+- Expanded evaluation and performance monitoring.
+
+---
+
+## Author
+
+**Developed as an AI/ML project.**
+
+**Project:** NOVAQ – Document Intelligence
+
+**Repository:** [NOVAQ-Document-Intelligence](https://github.com/shaiknabida27-tech/NOVAQ-Document-Intelligence)
+
+---
+
+## License
+
+This project is available for educational and development purposes. A formal open-source license can be added to the repository separately.

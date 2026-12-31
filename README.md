@@ -1,116 +1,260 @@
 # NOVAQ — Document Intelligence
 
-A local-first Retrieval-Augmented Generation (RAG) document assistant built with Streamlit, FAISS, Sentence Transformers, BM25, cross-encoder reranking, Tesseract OCR, and Ollama.
+An AI-powered, local-first Retrieval-Augmented Generation (RAG) document assistant built with Streamlit, FAISS, Sentence Transformers, BM25, cross-encoder reranking, Tesseract OCR, and Ollama.
 
-## What is included
+NOVAQ allows users to upload documents, extract text from scanned files, ask questions, generate summaries, and view source information through an interactive interface.
 
-- `app.py` — Streamlit chat application, document management, camera capture, file-upload fallback, citations, summaries and evaluation display.
-- `build_vector_store.py` — extracts and chunks files in `documents/`, creates normalized embeddings, and writes `faiss.index` + `chunks.json`.
-- `src/document_loader.py` — TXT/PDF/image extraction and OCR for scanned PDFs and images.
-- `src/embedder.py` — `all-MiniLM-L6-v2` sentence embeddings.
-- `src/retriever.py` — FAISS semantic search, BM25 lexical search, reciprocal-rank fusion and cross-encoder reranking.
-- `src/generator.py` — Ollama answer generation, follow-up question rewriting and document summaries.
-- `src/evaluator.py` — response-quality and hallucination evaluation.
-- `src/text_splitter.py` — page-aware text chunking.
-- `src/vector_store.py` — vector-store helper functions.
-- `project_diagnostics.py` — checks dependencies, Ollama and vector-store alignment.
-- `START_NOVAQ.bat` — Windows launcher.
-- `requirements.txt` — Python dependencies.
+## Key Features
+
+- **Document Processing:** Supports PDF, TXT, and image documents.
+- **OCR:** Extracts text from scanned PDFs and images using Tesseract.
+- **Semantic Search:** Uses Sentence Transformers and FAISS for vector-based retrieval.
+- **Hybrid Retrieval:** Combines semantic search and BM25 lexical search.
+- **Reranking:** Uses a cross-encoder to improve retrieval relevance.
+- **AI Answer Generation:** Uses the local Ollama LLM.
+- **Document Summarization:** Generates document summaries.
+- **Source Information:** Displays retrieved document sources.
+- **Evaluation:** Provides response-quality and hallucination evaluation.
+- **Camera Capture:** Supports capturing document pages through the application.
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | Streamlit |
+| Programming Language | Python |
+| Embeddings | Sentence Transformers |
+| Vector Database | FAISS |
+| Keyword Search | BM25 |
+| Reranking | Cross-Encoder |
+| LLM | Ollama – Llama 3.2:3B |
+| OCR | Tesseract |
+| PDF Processing | PyPDF, pdf2image |
+| Image Processing | OpenCV, Pillow |
+
+## Project Structure
+
+```text
+NOVAQ-Document-Intelligence/
+│
+├── app.py
+├── build_vector_store.py
+├── project_diagnostics.py
+├── requirements.txt
+├── README.md
+├── START_NOVAQ.bat
+├── .gitignore
+│
+├── documents/
+│   └── PUT_YOUR_DOCUMENTS_HERE.txt
+│
+└── src/
+    ├── __init__.py
+    ├── document_loader.py
+    ├── embedder.py
+    ├── evaluator.py
+    ├── generator.py
+    ├── ocr_reader.py
+    ├── retriever.py
+    ├── text_splitter.py
+    └── vector_store.py
+```
 
 ## Requirements
 
-- Windows 10/11 (the instructions below are for PowerShell).
+- Windows 10/11.
 - Python 3.10 or 3.11 recommended.
-- Ollama installed and running, with `llama3.2:3b` available.
-- Tesseract OCR installed for image/scanned-PDF OCR.
-- Poppler installed for scanned-PDF page rendering.
-- Internet is needed on first run to download the embedding and reranker model weights. After they are cached, those models can run locally.
+- Ollama installed.
+- Tesseract OCR installed.
+- Poppler installed for scanned PDF rendering.
+- Internet connection for initial model downloads.
 
-## First-time setup
+## Installation and Setup
 
-1. Extract this ZIP to a normal writable folder, for example `C:\AI\NOVAQ`.
-2. Open that extracted folder in VS Code (**File → Open Folder**).
-3. Open the VS Code PowerShell terminal and run:
+### 1. Clone the repository
 
-   ```powershell
-   py -3.11 -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   python -m pip install --upgrade pip
-   python -m pip install -r requirements.txt
-   ```
+```powershell
+git clone https://github.com/shaiknabida27-tech/NOVAQ-Document-Intelligence.git
+cd NOVAQ-Document-Intelligence
+```
 
-   If PowerShell blocks activation, run this once in that terminal and retry activation:
+### 2. Create a virtual environment
 
-   ```powershell
-   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-   .\.venv\Scripts\Activate.ps1
-   ```
+```powershell
+py -3.11 -m venv .venv
+```
 
-4. Install/start Ollama and pull the model once:
+### 3. Activate the virtual environment
 
-   ```powershell
-   ollama pull llama3.2:3b
-   ollama list
-   ```
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
 
-   Keep the Ollama service running while using NOVAQ.
+If PowerShell blocks activation, run:
 
-5. Put your own `.pdf`, `.txt`, `.png`, `.jpg`, or `.jpeg` files into `documents/`.
-6. Configure OCR paths if Tesseract/Poppler are not on PATH. In the same PowerShell terminal, set the actual paths on your computer, for example:
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
 
-   ```powershell
-   $env:TESSERACT_CMD = 'C:\Program Files\Tesseract-OCR\tesseract.exe'
-   $env:POPPLER_PATH = 'C:\path\to\poppler\Library\bin'
-   ```
+Then activate the environment again.
 
-7. Build the index and start the app:
+### 4. Install dependencies
 
-   ```powershell
-   python build_vector_store.py
-   streamlit run app.py
-   ```
+```powershell
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
 
-8. Open the local address printed by Streamlit (normally `http://localhost:8501`).
+### 5. Install and configure Ollama
 
-## Daily use
+Install Ollama and download the required model:
 
-- Add/remove documents in `documents/` using the app or file explorer, then use the app's processing control to rebuild the index when the document set changes.
-- Use the camera capture control for live page capture. If it is unavailable, allow camera access for `localhost` in the browser and enable camera access in Windows Privacy settings. The file uploader is the fallback.
-- Ask focused questions. NOVAQ should answer from retrieved document context and show source information.
-- Ask for a document summary or an overview of all indexed documents for broader summaries.
+```powershell
+ollama pull llama3.2:3b
+```
 
-## Important data and safety notes
+Verify the installed model:
 
-- `documents/`, `faiss.index`, and `chunks.json` are user data / generated index data. Back them up before deleting or rebuilding.
-- Rebuilding the vector store replaces `faiss.index` and `chunks.json` using the current files in `documents/`.
-- Do not upload confidential documents to a shared/public machine. The LLM and retrieval pipeline are local, but first-time model downloads use external model hosting.
-- Camera access is controlled by Windows and the browser. The app cannot bypass denied permissions.
-- OCR quality depends on image sharpness, lighting, page angle, language and installed language packs.
-- Answer quality depends on the documents, retrieval, model and evaluation. Always verify high-stakes information against the source document.
+```powershell
+ollama list
+```
+
+Keep the Ollama service running while using NOVAQ.
+
+### 6. Configure OCR tools
+
+Install Tesseract OCR and Poppler.
+
+If they are not available through PATH, configure their locations in PowerShell:
+
+```powershell
+$env:TESSERACT_CMD = 'C:\Program Files\Tesseract-OCR\tesseract.exe'
+$env:POPPLER_PATH = 'C:\path\to\poppler\Library\bin'
+```
+
+Replace the Poppler example path with your actual installation directory.
+
+### 7. Add documents
+
+Place your PDF, TXT, PNG, JPG, or JPEG files inside:
+
+```text
+documents/
+```
+
+### 8. Build the vector store
+
+```powershell
+python build_vector_store.py
+```
+
+This processes the available documents and generates:
+
+- `faiss.index`
+- `chunks.json`
+
+### 9. Launch NOVAQ
+
+```powershell
+python -m streamlit run app.py
+```
+
+Open the local address displayed in the terminal, normally:
+
+```text
+http://localhost:8501
+```
+
+## How NOVAQ Works
+
+1. **Document Loading:** Reads PDF, TXT, and image files.
+2. **Text Extraction:** Extracts document text and uses OCR when required.
+3. **Chunking:** Splits extracted text into manageable sections.
+4. **Embedding Generation:** Converts text chunks into numerical vectors.
+5. **Hybrid Retrieval:** Combines FAISS semantic search and BM25 keyword search.
+6. **Reranking:** Uses a cross-encoder to improve the ranking of retrieved passages.
+7. **Answer Generation:** Sends relevant context to the local Ollama model.
+8. **Evaluation:** Evaluates generated responses for quality and relevance.
+
+## Daily Usage
+
+- Add or remove documents in the `documents/` folder.
+- Rebuild the vector store when the document collection changes.
+- Ask questions about your uploaded documents.
+- Generate individual document summaries.
+- Review retrieved sources and evaluation information.
+
+## Important Data and Safety Notes
+
+- `documents/`, `faiss.index`, and `chunks.json` contain user data or generated data.
+- Back up important documents before rebuilding or deleting the vector store.
+- Do not upload confidential documents to a public repository.
+- The LLM and retrieval pipeline run locally, but initial model downloads require internet access.
+- OCR accuracy depends on image quality, lighting, page orientation, and installed language packs.
+- Verify important answers against the original documents.
 
 ## Troubleshooting
 
-**`ollama` is not recognized:** install Ollama, reopen the terminal, then run `ollama list`.
+**Ollama is not recognized**
 
-**Model not found:** run `ollama pull llama3.2:3b`.
+Install Ollama, reopen PowerShell, and run:
 
-**Tesseract not found:** set `TESSERACT_CMD` to the full `tesseract.exe` path.
+```powershell
+ollama list
+```
 
-**Scanned PDF OCR fails:** set `POPPLER_PATH` to the Poppler `Library\bin` folder and verify Tesseract.
+**Model not found**
 
-**Camera unavailable:** allow camera access for `localhost` in Chrome/Edge and in Windows Settings → Privacy & security → Camera; use image upload if needed.
+```powershell
+ollama pull llama3.2:3b
+```
 
-**FAISS/chunks mismatch:** stop the app and run `python build_vector_store.py` after confirming `documents/` contains the intended files.
+**Tesseract not found**
+
+Configure the `TESSERACT_CMD` environment variable with the full path to `tesseract.exe`.
+
+**Scanned PDF OCR fails**
+
+Check the Poppler installation and configure `POPPLER_PATH`.
+
+**Camera unavailable**
+
+Allow camera access for localhost in your browser and Windows privacy settings. Use the file uploader if camera access is unavailable.
+
+**FAISS and chunks mismatch**
+
+Stop the application and rebuild the vector store:
+
+```powershell
+python build_vector_store.py
+```
 
 ## Verification
 
-Run:
+Check Python syntax:
 
 ```powershell
 python -m compileall -q app.py build_vector_store.py project_diagnostics.py src
+```
+
+Run project diagnostics:
+
+```powershell
 python project_diagnostics.py
 ```
 
-Then perform an end-to-end check in the app: upload a small TXT file with a known fact, process it, ask a question whose answer is present, and ask an unrelated question to check abstention. Test a scanned PDF and camera capture separately on the target computer.
+Perform an end-to-end test:
 
-**Release status:** this package includes the full application source and setup files. Python syntax compilation can be checked before installation, but successful end-to-end operation still depends on the local Windows environment, installed OCR tools, Ollama service/model, model downloads, browser camera permissions and real document tests. Do not label it production-verified until those checks pass on the target computer.
+1. Upload a small TXT file containing a known fact.
+2. Process the document.
+3. Ask a question whose answer is present in the document.
+4. Ask an unrelated question to test whether the system avoids unsupported answers.
+5. Test scanned PDF OCR and camera capture separately.
+
+## Release Status
+
+NOVAQ includes the application source code, retrieval pipeline, document-processing modules, and setup instructions.
+
+Successful end-to-end operation depends on the local Windows environment, installed OCR tools, Ollama service and model, model downloads, browser permissions, and document testing.
+
+The project should not be considered production-verified until these checks have been completed on the target environment.
